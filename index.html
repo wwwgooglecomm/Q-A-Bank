@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade Finance Q&A Bank</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f1f3f4;
+        margin: 0;
+    }
+    header {
+        background: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .container {
+        max-width: 800px;
+        margin: 30px auto;
+    }
+    .card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    input, textarea, button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+    button {
+        background: #4285f4;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #3367d6;
+    }
+    .qa {
+        border-top: 1px solid #eee;
+        margin-top: 15px;
+        padding-top: 10px;
+    }
+    .meta {
+        font-size: 12px;
+        color: gray;
+    }
+</style>
+</head>
+<body>
+
+<header>Trade Finance Q&A Bank</header>
+
+<div class="container">
+
+    <div class="card">
+        <h3>Login</h3>
+        <input type="text" id="username" placeholder="Enter your name">
+        <button onclick="login()">Login</button>
+    </div>
+
+    <div class="card">
+        <h3>Ask Question</h3>
+        <textarea id="question" placeholder="Enter your trade finance question"></textarea>
+        <button onclick="addQuestion()">Submit Question</button>
+    </div>
+
+    <div class="card">
+        <h3>Q&A Bank</h3>
+        <div id="qaList"></div>
+    </div>
+
+</div>
+
+<script>
+let currentUser = "";
+let qaData = JSON.parse(localStorage.getItem("qaData")) || [];
+
+function login() {
+    const user = document.getElementById("username").value;
+    if(user) {
+        currentUser = user;
+        alert("Logged in as " + user);
+    }
+}
+
+function addQuestion() {
+    const q = document.getElementById("question").value;
+    if(!currentUser) return alert("Login first");
+
+    qaData.push({
+        question: q,
+        askedBy: currentUser,
+        answers: []
+    });
+
+    saveAndRender();
+}
+
+function addAnswer(index) {
+    const ansInput = document.getElementById("answer-" + index);
+    const ans = ansInput.value;
+
+    if(!currentUser) return alert("Login first");
+
+    qaData[index].answers.push({
+        text: ans,
+        answeredBy: currentUser,
+        corrected: aiCheck(ans)
+    });
+
+    saveAndRender();
+}
+
+function aiCheck(answer) {
+    // Simple AI simulation
+    if(answer.toLowerCase().includes("lc")) {
+        return "Looks correct: LC stands for Letter of Credit";
+    }
+    return "Needs improvement";
+}
+
+function saveAndRender() {
+    localStorage.setItem("qaData", JSON.stringify(qaData));
+    render();
+}
+
+function render() {
+    const container = document.getElementById("qaList");
+    container.innerHTML = "";
+
+    qaData.forEach((item, index) => {
+        let div = document.createElement("div");
+        div.className = "qa";
+
+        div.innerHTML = `
+            <strong>Q:</strong> ${item.question}<br>
+            <div class="meta">Asked by: ${item.askedBy}</div>
+
+            <textarea id="answer-${index}" placeholder="Write answer"></textarea>
+            <button onclick="addAnswer(${index})">Answer</button>
+        `;
+
+        item.answers.forEach(a => {
+            let ansDiv = document.createElement("div");
+            ansDiv.innerHTML = `
+                <p><strong>A:</strong> ${a.text}</p>
+                <div class="meta">Answered by: ${a.answeredBy}</div>
+                <div class="meta">AI Review: ${a.corrected}</div>
+            `;
+            div.appendChild(ansDiv);
+        });
+
+        container.appendChild(div);
+    });
+}
+
+render();
+</script>
+
+</body>
+</html>
